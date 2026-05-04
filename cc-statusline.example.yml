@@ -1,0 +1,29 @@
+# cc-statusline configuration
+# Width of each progress bar in characters (default: 10)
+bar_width: 10
+
+# Status line segments rendered left-to-right in the order listed here.
+# Remove a segment to hide it. Reorder lines to reorder the status bar.
+status_line:
+  - name: session
+    show_tokens: true       # append raw token counts e.g. (19.8k/200k)
+    show_cost: false        # append total session cost e.g. $0.0123
+    show_effort: false      # append effort level e.g. high
+    show_thinking: false    # append "thinking" when extended thinking is enabled
+
+  - name: agent             # hidden automatically when not in an agent
+
+  - name: five_hour
+    show_timer: true        # append reset countdown e.g. ⏱1h30m
+
+  - name: seven_day
+    show_timer: true        # append reset countdown e.g. ⏱3d12h
+
+  # - name: worktree        # hidden automatically when not in a worktree
+  # - name: vim_mode        # hidden when vim mode is inactive
+
+# Per-row config for the subagent panel (subagentStatusLine).
+subagent_status_line:
+  show_description: true    # task description (truncated to 50 chars)
+  show_tokens: true         # token count e.g. 12.3k tok
+  show_elapsed: true        # time since task started e.g. 2m30s

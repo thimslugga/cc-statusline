@@ -1,0 +1,92 @@
+# Binaries for programs and plugins
+bin
+dist/
+out/
+/cc-statusline
+/cc-statusline-*
+*.dll
+*.so
+*.dylib
+*.exe
+*.exe~
+*.cab
+*.msi
+*.msix
+*.msm
+*.msp
+
+# Dependency directories
+# vendor/
+
+# Test and coverage
+*.test
+*.out
+coverage.out
+
+# Go workspace file
+go.work
+
+# Environment
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.cert
+*.p12
+
+# Logs
+*.log
+logs/
+
+# OS
+.DS_Store
+.AppleDouble
+.LSOverride
+# Icon must end with two \r
+Icon
+._*
+.DocumentRevisions-V100
+.fseventsd
+.Spotlight-V100
+.TemporaryItems
+.Trashes
+.VolumeIcon.icns
+.com.apple.timemachine.donotpresent
+*.icloud
+.fuse_hidden*
+.Trash-*
+Thumbs.db
+Thumbs.db:encryptable
+ehthumbs.db
+ehthumbs_vista.db
+*.lnk
+[Dd]esktop.ini
+
+# IDE
+*~
+# Swap
+[._]*.s[a-v][a-z]
+[._]*.sw[a-p]
+[._]s[a-rt-v][a-z]
+[._]ss[a-gi-z]
+[._]sw[a-p]
+# Persistent undo
+[._]*.un~
+# Session
+Session.vim
+Sessionx.vim
+.netrwhist
+# Auto-generated tag files
+tags
+
+.vscode/
+
+.idea/
+
+.kiro/
+
+.claude/
+.claude/settings.local.json
+
+/repomix-output.xml
