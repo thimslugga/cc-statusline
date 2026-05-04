@@ -60,11 +60,11 @@ Add to `~/.claude/settings.json`. Both modes use the same binary:
 {
   "statusLine": {
     "type": "command",
-    "command": "/Users/YOU/.local/bin/cc-statusline"
+    "command": "~/.local/bin/cc-statusline"
   },
   "subagentStatusLine": {
     "type": "command",
-    "command": "/Users/YOU/.local/bin/cc-statusline"
+    "command": "~/.local/bin/cc-statusline"
   }
 }
 ```
