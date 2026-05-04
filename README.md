@@ -1,35 +1,35 @@
 # cc-statusline
 
-A Claude Code status line widget that displays your API usage with gradient progress bars.
+A status line + subagent panel renderer for Claude Code. Reads the JSON Claude
+Code pipes via stdin (v2.1.80+) and renders a colored, configurable status line
+with gradient progress bars.
 
 ## Features
 
-- Shows 5-hour session and 7-day usage limits
-- Gradient progress bars (green → lime → yellow → orange → red)
-- Time until next reset
-- Reads OAuth credentials from Claude Code CLI
-- Fast Go binary with no dependencies
+- Renders both the primary `statusLine` and the `subagentStatusLine` panel from
+  a single binary — auto-detects which mode it's running in
+- Gradient progress bars (green → yellow → red) for rate limits and context window
+- Configurable layout via YAML (`~/.claude/cc-statusline.yml`) — choose which
+  items appear and in what order
+- Reset countdowns for the 5-hour and 7-day usage windows
+- Optional fields: session cost, effort level, thinking indicator, vim mode,
+  agent name, git worktree
+- Zero-config defaults work out of the box
 
 ## Installation
 
-### Quick Install (Recommended)
-
-Run the install script - works on **Linux**, **macOS**, and **Windows** (WSL/Git Bash):
+### Quick install (Linux / macOS / Windows WSL)
 
 ```bash
-curl -sSfL https://raw.githubusercontent.com/thimslugga/cc-statusline/main/install.sh | bash
+curl -fsSL https://raw.githubusercontent.com/thimslugga/cc-statusline/main/scripts/install.sh | bash
 ```
 
-The script will:
+Installs the binary to `~/.local/bin/cc-statusline` and adds both `statusLine`
+and `subagentStatusLine` entries to `~/.claude/settings.json`.
 
-- Detect your OS and architecture
-- Download the latest release
-- Install to `~/.claude/`
-- Configure your Claude Code settings
+### Manual download
 
-### Manual Download
-
-Download the binary for your platform from [Releases](https://github.com/thimslugga/cc-statusline/releases):
+Pick your platform from [Releases](https://github.com/thimslugga/cc-statusline/releases):
 
 | Platform | Binary |
 |----------|--------|
@@ -39,118 +39,140 @@ Download the binary for your platform from [Releases](https://github.com/thimslu
 | macOS (Apple Silicon) | `cc-statusline-darwin-arm64` |
 | Windows (x64) | `cc-statusline-windows-amd64.exe` |
 
-Then install manually:
+Drop it anywhere on your `$PATH` and point `~/.claude/settings.json` at it
+(see Configuration below).
+
+### From source
 
 ```bash
-# Download binary (example for Linux x64)
-curl -fsSL https://github.com/thimslugga/cc-statusline/releases/latest/download/cc-statusline-linux-amd64 -o ~/.claude/cc-statusline
-
-# Download statusline script
-curl -fsSL https://github.com/thimslugga/cc-statusline/releases/latest/download/statusline.sh -o ~/.claude/statusline.sh
-
-# Make executable
-chmod +x ~/.claude/cc-statusline ~/.claude/statusline.sh
-```
-
-### From Source
-
-```bash
-# Clone the repo
 git clone https://github.com/thimslugga/cc-statusline.git
 cd cc-statusline
-
-# Build
-go build -o cc-statusline
-
-# Install to ~/.claude
-cp cc-statusline ~/.claude/
-cp output/statusline.sh ~/.claude/
-chmod +x ~/.claude/statusline.sh ~/.claude/cc-statusline
+just install-local
 ```
-
-### Homebrew (macOS/Linux)
-
-Coming soon!
 
 ## Configuration
 
-Add to your `~/.claude/settings.json`:
+### settings.json
+
+Add to `~/.claude/settings.json`. Both modes use the same binary:
 
 ```json
 {
   "statusLine": {
     "type": "command",
-    "command": "~/.claude/statusline.sh"
-  }
-}
-```
-
-Or merge with existing settings:
-
-```json
-{
-  "permissions": {
-    "defaultMode": "bypassPermissions"
+    "command": "/Users/YOU/.local/bin/cc-statusline"
   },
-  "statusLine": {
+  "subagentStatusLine": {
     "type": "command",
-    "command": "~/.claude/statusline.sh"
+    "command": "/Users/YOU/.local/bin/cc-statusline"
   }
 }
 ```
+
+> **Note:** Use absolute paths. Claude Code does not expand `~` in the
+> `command` field.
+
+### YAML layout config (optional)
+
+Create `~/.claude/cc-statusline.yml` (or `cc-statusline.yaml`, or per-project
+at `<cwd>/.claude/cc-statusline.yml`) to control what's shown and in what order:
+
+```yaml
+bar_width: 10
+
+status_line:
+  - name: session
+    show_tokens: true
+    show_cost: false
+    show_effort: false
+    show_thinking: false
+  - name: agent
+  - name: five_hour
+    show_timer: true
+  - name: seven_day
+    show_timer: true
+  # - name: worktree
+  # - name: vim_mode
+
+subagent_status_line:
+  show_description: true
+  show_tokens: true
+  show_elapsed: true
+```
+
+Items are rendered left-to-right in the order listed. Remove an item to hide
+it. See `cc-statusline.example.yml` for the full set of options.
+
+Per-project configs override the global config; both override built-in defaults.
 
 ## Output
 
-The status line displays:
+### Primary status line (one row)
 
 ```
-5h ██████░░░░ 69% │ 7d ██████░░░░ 62% │ ⏱ 2h39m
+Sonnet 4.6 ▌▌░░░░░░░░ 25% (50k/200k) │ 5h ▌▌░░░░░░░░ 23% ⏱ 1h59m │ 7d ▌▌▌▌░░░░░░ 41% ⏱ 5d
 ```
 
-- **5h**: 5-hour rolling session usage
-- **7d**: 7-day rolling usage
-- **⏱**: Time until 5-hour limit resets
+| Item | Description |
+|------|-------------|
+| `Sonnet 4.6` | Model name |
+| `▌▌░░░░░░░░ 25% (50k/200k)` | Context window usage |
+| `5h ▌▌░░░░░░░░ 23% ⏱ 1h59m` | 5-hour usage window + reset countdown |
+| `7d ▌▌▌▌░░░░░░ 41% ⏱ 5d` | 7-day usage window + reset countdown |
 
-### Color Thresholds
+When run before Claude Code has pushed any data, placeholders appear:
 
-| Usage | Bar Color | Label Color |
-|-------|-----------|-------------|
-| < 70% | Green/Lime | Green |
-| 70-90% | Yellow/Orange | Yellow |
-| > 90% | Red | Red |
+```
+-- ░░░░░░░░░░ -- │ 5h ░░░░░░░░░░ -- │ 7d ░░░░░░░░░░ --
+```
 
-## How It Works
+### Subagent panel (one row per active agent)
 
-This tool uses the undocumented Anthropic API endpoint at `api.anthropic.com/api/oauth/usage` to fetch usage data. It reads your OAuth credentials from `~/.claude/.credentials.json` (created when you log in with `claude` CLI).
+```
+● security-reviewer  Reviewing auth middleware  12.3k tok  2m
+✓ test-writer        Writing unit tests          8.9k tok  5m
+✗ code-reviewer      Failed: context limit       200k tok  1m
+```
 
-> **Note**: This uses an undocumented API that could change at any time.
+## Color thresholds
 
-## Troubleshooting
+| Usage | Bar | Label |
+|-------|-----|-------|
+| < 70% | Green-tinted gradient | Green |
+| 70–90% | Yellow-tinted gradient | Yellow |
+| > 90% | Red-tinted gradient | Red |
 
-### "Usage unavailable" in status line
+## How it works
 
-1. Make sure you're logged in to Claude Code: `claude`
-2. Check credentials exist: `cat ~/.claude/.credentials.json`
-3. Test the binary directly: `~/.claude/cc-statusline`
+Claude Code (v2.1.80+) invokes the configured `statusLine` and
+`subagentStatusLine` commands once per refresh tick, piping a JSON payload
+on stdin. The binary parses the payload and writes the rendered output to
+stdout.
 
-### Binary not found
+For the primary status line, the rendered string is printed once.
+For the subagent panel, one JSON line per task is written, in the format
+`{"id": "...", "content": "..."}`, which Claude Code uses to override
+each task's row in the panel.
 
-Make sure the binary is in `~/.claude/` and the path in `statusline.sh` is correct.
+The same binary handles both modes by inspecting the top-level keys of the
+incoming JSON (`tasks` → subagent mode; `rate_limits` → statusline mode).
 
-### Permission denied
+## Testing locally
+
+Pipe an example payload to the binary to preview the rendering without
+running Claude Code:
 
 ```bash
-chmod +x ~/.claude/cc-statusline ~/.claude/statusline.sh
+just test-render            # primary status line
+just test-render-subagent   # subagent panel
 ```
+
+Or feed your own JSON: `cat payload.json | ./bin/cc-statusline`.
 
 ## Requirements
 
-- Claude Code CLI installed and authenticated (`claude` command)
-- Go 1.21+ (for building from source only)
-
-## Credits
-
-Inspired by [claudecodeusage](https://github.com/richhickson/claudecodeusage) by Rich Hickson.
+- Claude Code **v2.1.80+** (older versions don't pipe rate limits via stdin)
+- Go **1.26+** (only for building from source)
 
 ## License
 
